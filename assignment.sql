@@ -47,6 +47,63 @@ order_id	customer_name	restaurant	total_amount
 Each vertical field is a column because it stores the same type of data for every order.
 */
 
+-- SESSION 2 
+
+CREATE DATABASE foodie_app;   
+USE foodie_app;   
+CREATE TABLE restaurants (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    cuisine VARCHAR(50),
+    rating DECIMAL(3, 2),
+    location VARCHAR(100)
+);   
+
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    phone_number VARCHAR(20) UNIQUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);   
+
+CREATE TABLE test_error (
+    id INT PRIMARY KEY
+    name TEXTUAL(50)  -- Missing comma above, and 'TEXTUAL' is invalid
+);   
+CREATE TABLE test_error (
+    id INT PRIMARY KEY,
+    name varchar(50)  -- Missing comma above, and 'TEXTUAL' is invalid
+);   
+
+-- SESSION 3 
+
+CREATE TABLE Playlist (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    song_name VARCHAR(100),
+    artist VARCHAR(100),
+    duration INT
+);
+
+INSERT INTO Playlist (song_name, artist, duration) 
+VALUES ('Kesariya', 'Arijit Singh', 268);   
+
+INSERT INTO Playlist (song_name, artist, duration) VALUES 
+('Brown Munde', 'AP Dhillon', 195),
+('Chaleya', 'Arjit Singh', 234),
+('Excuses', 'AP Dhillon', 175);   
+
+UPDATE Playlist 
+SET artist = 'Arijit Singh' 
+WHERE artist = 'Arjit Singh';   
+
+DELETE FROM Playlist 
+WHERE duration < 120;   
+
+UPDATE Playlist 
+SET song_name = CONCAT(song_name, ' (Remix)') 
+WHERE artist = 'AP Dhillon' AND duration > 180;   
+
 -- SESSION 4 
 
 
@@ -333,5 +390,369 @@ HAVING AVG(amount) > 1000; -- Filters the resulting groups
 
 -- SESSION 9 
 
+drop table restaurants ; 
+
+-- Create the 'restaurants' table
+CREATE TABLE restaurants (
+    id INT PRIMARY KEY,
+    name VARCHAR(100),
+    city VARCHAR(50)
+);
+
+
+
+-- Create the 'dishes' table with a Foreign Key constraint
+CREATE TABLE dishes (
+    id INT PRIMARY KEY,
+    restaurant_id INT,
+    dish_name VARCHAR(100),
+    price DECIMAL(10, 2),
+    FOREIGN KEY (restaurant_id) REFERENCES restaurants(id)
+);
+
+-- Insert 3 restaurants
+INSERT INTO restaurants (id, name, city) VALUES
+(1, 'The Golden Spoon', 'New York'),
+(2, 'Sushi Master', 'Tokyo'),
+(3, 'La Bella Italia', 'Rome');
+
+-- Insert dishes for each restaurant
+INSERT INTO dishes (id, restaurant_id, dish_name, price) VALUES
+-- The Golden Spoon
+(101, 1, 'Classic Burger', 12.99),
+(102, 1, 'Caesar Salad', 9.50),
+(103, 1, 'Chocolate Cake', 6.00),
+-- Sushi Master
+(201, 2, 'Salmon Nigiri', 8.00),
+(202, 2, 'Dragon Roll', 14.50),
+-- La Bella Italia
+(301, 3, 'Margherita Pizza', 11.00),
+(302, 3, 'Spaghetti Carbonara', 13.50),
+(303, 3, 'Tiramisu', 7.25);   
+
 select * from restaurants ; 
+select * from dishes ; 
+
+select r.name , r.city 
+from restaurants r 
+inner join dishes d 
+on r.id = d.restaurant_id ; 
+
+
+
+select r.name , r.city 
+from restaurants r 
+left join dishes d 
+on r.id = d.restaurant_id ; 
+
+
+SELECT 
+    d.dish_name, 
+    d.price, 
+    r.name AS restaurant_name, 
+    r.city
+FROM 
+    restaurants r
+RIGHT JOIN 
+    dishes d ON r.id = d.restaurant_id;   
+
+
+
+
+show tables; 
+select * from musicplaylist ; 
+/*Given this scenario: 
+You want to show a list of all playlists and the songs inside them, 
+like Spotify. Explain which JOIN type (INNER, LEFT, or RIGHT)
+ you would use to show all playlists, even if some are empty, and write the SQL query for it.
+
+Finished
+To show all playlists even if they are empty (contain no songs), you must use a LEFT JOIN.
+
+Why LEFT JOIN?
+Goal: Keep every row from the playlists table.
+Logic: A LEFT JOIN returns all records from the left table (playlists) and the matched records from the right table (songs). If no match is found (an empty playlist), the song columns will simply show NULL.
+Alternative: An INNER JOIN would hide empty playlists entirely. A RIGHT JOIN would work only if you swapped the table order, but LEFT JOIN is the standard convention for "Show all X and their related Y".
+SQL Query
+SELECT 
+    p.playlist_name, 
+    s.song_title, 
+    s.artist
+FROM 
+    playlists p
+LEFT JOIN 
+    songs s ON p.id = s.playlist_id;
+*/
+
+
+-- SESSION 10 
+
+
+-- Create Influencers table
+CREATE TABLE Influencers (
+    id INT PRIMARY KEY,
+    name VARCHAR(100)
+);
+
+-- Create Collaborations table
+CREATE TABLE Collaborations (
+    id INT PRIMARY KEY,
+    influencer1_id INT,
+    influencer2_id INT,
+    collab_date DATE,
+    FOREIGN KEY (influencer1_id) REFERENCES Influencers(id),
+    FOREIGN KEY (influencer2_id) REFERENCES Influencers(id)
+);
+
+-- Insert Data
+INSERT INTO Influencers (id, name) VALUES 
+(1, 'Alice'), 
+(2, 'Bob'), 
+(3, 'Charlie'), 
+(4, 'Diana'); -- Diana has no collaborations
+
+INSERT INTO Collaborations (id, influencer1_id, influencer2_id, collab_date) VALUES 
+(101, 1, 2, '2026-01-15'), -- Alice & Bob
+(102, 1, 3, '2026-02-20'); -- Alice & Charlie   
+
+select * from influencers ; 
+select * from collaborations ; 
+
+select i.name as influencer ,
+c.collab_date from 
+influencers i 
+left join collaborations c
+on i.id = c.influencer1_id or 
+i.id = c.influencer2_id ; 
+
+
+
+show databases ; 
+use music_streaming_app ; 
+show tables ; 
+
+-- SESSION 11 
+
+SELECT name, location, rating
+FROM Restaurants
+WHERE rating > (
+    SELECT AVG(rating)
+    FROM Restaurants
+    WHERE city = 'Mumbai' -- Replace with your specific city or remove filter for global average
+);   
+
+
+SELECT 
+    u.username,
+    (SELECT COUNT(*) 
+     FROM Orders o 
+     WHERE o.user_id = u.id) AS total_orders
+FROM Users u;   
+
+
+SELECT title, release_year
+FROM Movies
+WHERE id IN (
+    SELECT movie_id
+    FROM Reviews
+    WHERE rating = 5
+);   
+
+SELECT seller_name
+FROM Sellers s
+WHERE NOT EXISTS (
+    SELECT c.id
+    FROM Categories c
+    WHERE NOT EXISTS (
+        SELECT p.id
+        FROM Products p
+        JOIN Orders o ON p.id = o.product_id
+        WHERE p.seller_id = s.id
+        AND p.category_id = c.id
+    )
+);   
+
+-- SESSION 12 
+
+WITH TopRatedProducts AS (
+    SELECT id, name, price, rating
+    FROM Products
+    WHERE rating > 4.5
+)
+SELECT * 
+FROM TopRatedProducts;   
+
+SELECT name, delivery_charge
+FROM Restaurants
+WHERE city = 'Ahmedabad' 
+  AND delivery_charge < 50;   
+  
+WITH AffordableAhmedabad AS (
+    SELECT name, delivery_charge
+    FROM Restaurants
+    WHERE city = 'Ahmedabad' 
+      AND delivery_charge < 50
+)
+SELECT * 
+FROM AffordableAhmedabad;   
+
+WITH TopFollowedUsers AS (
+    SELECT id, username, follower_count
+    FROM Users
+    ORDER BY follower_count DESC
+    LIMIT 3
+),
+TopLikedPosts AS (
+    SELECT id, content, like_count
+    FROM Posts
+    ORDER BY like_count DESC
+    LIMIT 3
+)
+SELECT 'User' AS type, username AS name, follower_count AS metric FROM TopFollowedUsers
+UNION ALL
+SELECT 'Post' AS type, content AS name, like_count AS metric FROM TopLikedPosts;   
+
+WITH RECURSIVE NextWeek AS (
+    -- Base case: Today
+    SELECT CURDATE() AS booking_date, 1 AS day_num
+    UNION ALL
+    -- Recursive step: Add 1 day
+    SELECT DATE_ADD(booking_date, INTERVAL 1 DAY), day_num + 1
+    FROM NextWeek
+    WHERE day_num < 7
+)
+SELECT booking_date 
+FROM NextWeek;   
+
+SELECT username 
+FROM Users 
+WHERE id IN (
+    SELECT user_id 
+    FROM Followers 
+    GROUP BY user_id 
+    HAVING COUNT(*) > 1000
+);   
+
+
+WITH Influencers AS (
+    SELECT user_id
+    FROM Followers
+    GROUP BY user_id
+    HAVING COUNT(*) > 1000
+)
+SELECT u.username
+FROM Users u
+JOIN Influencers i ON u.id = i.user_id;   
+
+-- SESSION 13 
+
+CREATE TABLE Playlists (
+    id INT PRIMARY KEY,
+    user_id INT,
+    playlist_name VARCHAR(100),
+    total_likes INT
+);
+
+INSERT INTO Playlists (id, user_id, playlist_name, total_likes) VALUES
+(1, 1, 'Gym Motivation', 1500),
+(2, 1, 'Chill Vibes', 800),
+(3, 1, 'Road Trip 2024', 1200),
+(4, 2, 'Coding Focus', 2000),
+(5, 2, 'Sleep Sounds', 500),
+(6, 3, 'Party Hits', 3000),
+(7, 4, 'Jazz Classics', 900),
+(8, 4, 'Morning Coffee', 900);   
+
+SELECT 
+    id,
+    playlist_name,
+    total_likes,
+    ROW_NUMBER() OVER (ORDER BY total_likes DESC) AS row_num
+FROM Playlists;   
+
+SELECT 
+    playlist_name,
+    user_id,
+    total_likes,
+    RANK() OVER (ORDER BY total_likes DESC) AS playlist_rank
+FROM Playlists;   
+
+
+SELECT 
+    playlist_name,
+    user_id,
+    total_likes,
+    DENSE_RANK() OVER (PARTITION BY user_id ORDER BY total_likes DESC) AS user_dense_rank
+FROM Playlists;   
+
+
+SELECT playlist_name, user_id, total_likes
+FROM (
+    SELECT 
+        playlist_name,
+        user_id,
+        total_likes,
+        ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY total_likes DESC) AS rn
+    FROM Playlists
+) AS ranked_playlists
+WHERE rn <= 2;   
+
+-- SESSION 14
+
+CREATE TABLE Orders (
+    order_id INT PRIMARY KEY,
+    user_id INT,
+    order_date DATE,
+    total_amount DECIMAL(10, 2)
+);
+
+INSERT INTO Orders (order_id, user_id, order_date, total_amount) VALUES
+(101, 1, '2026-08-01', 450.00),
+(102, 1, '2026-08-05', 320.50),
+(103, 1, '2026-08-10', 550.00),
+(104, 2, '2026-08-02', 200.00),
+(105, 2, '2026-08-08', 600.00),
+(106, 3, '2026-08-03', 150.00),
+(107, 3, '2026-08-12', 250.00);   
+
+SELECT 
+    user_id,
+    order_id,
+    order_date,
+    total_amount,
+    LAG(total_amount) OVER (PARTITION BY user_id ORDER BY order_date) AS prev_order_amount
+FROM Orders;   
+
+SELECT 
+    order_id,
+    user_id,
+    order_date,
+    total_amount,
+    LEAD(total_amount) OVER (PARTITION BY user_id ORDER BY order_date) AS next_order_amount
+FROM Orders;   
+
+SELECT 
+    order_id,
+    user_id,
+    order_date,
+    total_amount,
+    SUM(total_amount) OVER (
+        PARTITION BY user_id 
+        ORDER BY order_date 
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS running_total
+FROM Orders;   
+
+
+SELECT 
+    order_id,
+    user_id,
+    order_date,
+    total_amount,
+    AVG(total_amount) OVER (
+        PARTITION BY user_id 
+        ORDER BY order_date 
+        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    ) AS moving_avg
+FROM Orders;   
 
